@@ -11,7 +11,8 @@ public class ALSLab : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
 
 		PublicDependencyModuleNames.AddRange(new string[] { 
-			"AnimGraphRuntime"
+			"AnimGraphRuntime",
+			"UMG"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
