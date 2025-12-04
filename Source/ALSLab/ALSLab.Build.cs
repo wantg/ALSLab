@@ -10,6 +10,10 @@ public class ALSLab : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
 
+		PublicDependencyModuleNames.AddRange(new string[] { 
+			"AnimGraphRuntime"
+		});
+
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 
 		// Uncomment if you are using Slate UI
