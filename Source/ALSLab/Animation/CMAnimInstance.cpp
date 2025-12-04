@@ -17,9 +17,9 @@ void UCMAnimInstance::NativeInitializeAnimation() {
     }
 #endif
 
-    UnarmedIdleAnimSequence = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/MM_Unarmed_Idle_Ready"));
-    PistolIdleAnimSequence  = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Pistol/MM_Pistol_Idle_ADS"));
-    RifleIdleAnimSequence   = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Rifle/MM_Rifle_Idle_ADS"));
+    UnarmedIdleAnimSequence = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Idle/MM_Unarmed_Idle_Ready"));
+    PistolIdleAnimSequence  = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Pistol/Idle/MM_Pistol_Idle_ADS"));
+    RifleIdleAnimSequence   = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Rifle/Idle/MM_Rifle_Idle_ADS"));
 }
 
 void UCMAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaTime) {

@@ -2,7 +2,6 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
-#include "ALSLab/Animation/AnimInstanceInterface.h"
 
 ACMCharacter::ACMCharacter() {
     PrimaryActorTick.bCanEverTick = false;
@@ -25,6 +24,7 @@ ACMCharacter::ACMCharacter() {
 
 void ACMCharacter::BeginPlay() {
     Super::BeginPlay();
+    GetMesh()->LinkAnimClassLayers(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/ALSLab/Animations/ABP_Character_Layers.ABP_Character_Layers_C")));
 }
 
 void ACMCharacter::Tick(float DeltaTime) {
@@ -37,7 +37,15 @@ void ACMCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 
 void ACMCharacter::SetPosture(EPosture NewPosture) {
     Posture = NewPosture;
-    if (IAnimInstanceInterface* AnimInstanceInterface = Cast<IAnimInstanceInterface>(GetMesh()->GetAnimInstance())) {
-        AnimInstanceInterface->SetPosture(Posture);
+    switch (Posture) {
+    case EPosture::EP_Unarmed:
+        GetMesh()->LinkAnimClassLayers(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/ALSLab/Animations/ABP_Character_Layers.ABP_Character_Layers_C")));
+        break;
+    case EPosture::EP_Pistol:
+        GetMesh()->LinkAnimClassLayers(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/ALSLab/Animations/ABP_Character_Layers_Pistol.ABP_Character_Layers_Pistol_C")));
+        break;
+    case EPosture::EP_Rifle:
+        GetMesh()->LinkAnimClassLayers(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/ALSLab/Animations/ABP_Character_Layers_Rifle.ABP_Character_Layers_Rifle_C")));
+        break;
     }
 }
