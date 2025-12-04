@@ -17,6 +17,6 @@ void UCMAnimInstance::NativeInitializeAnimation() {
 #endif
 }
 
-void UCMAnimInstance::NativeUpdateAnimation(float DeltaTime) {
-    Super::NativeUpdateAnimation(DeltaTime);
+void UCMAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaTime) {
+    Super::NativeThreadSafeUpdateAnimation(DeltaTime);
 }
