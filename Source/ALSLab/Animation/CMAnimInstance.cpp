@@ -1,6 +1,7 @@
 #include "ALSLab/Animation/CMAnimInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "SequencePlayerLibrary.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "KismetAnimationLibrary.h"
 #include "ALSLab/Character/CMCharacter.h"
@@ -29,9 +30,10 @@ void UCMAnimInstance::NativeUpdateAnimation(float DeltaSeconds) {
     Super::NativeUpdateAnimation(DeltaSeconds);
     Debug();
 
-    Velocity      = Character->GetCharacterMovement()->Velocity;
-    Rotation      = GetOwningActor()->GetActorRotation();
-    LocomotionAngle = UKismetAnimationLibrary::CalculateDirection(Velocity, Rotation);
+    Velocity              = Character->GetCharacterMovement()->Velocity;
+    RotationPreviousFrame = Rotation;
+    Rotation              = GetOwningActor()->GetActorRotation();
+    LocomotionAngle       = UKismetAnimationLibrary::CalculateDirection(Velocity, Rotation);
 
     switch (LocomotionDirection) {
     case ECMDirection::ED_Forward:

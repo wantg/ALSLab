@@ -49,6 +49,9 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
     EGait Gait = EGait::EG_Jog;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    FRotator RotationPreviousFrame;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
     FRotator Rotation;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)

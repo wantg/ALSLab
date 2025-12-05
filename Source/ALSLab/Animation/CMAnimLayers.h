@@ -17,6 +17,7 @@ class ALSLAB_API UCMAnimLayers : public UAnimInstance {
 
    public:
     virtual void NativeInitializeAnimation() override;
+    virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
    protected:
     UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
@@ -58,4 +59,7 @@ class ALSLAB_API UCMAnimLayers : public UAnimInstance {
    protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
     UCMAnimInstance* BaseAnimInstance;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    float RotationYawFromPreviousFrame;
 };

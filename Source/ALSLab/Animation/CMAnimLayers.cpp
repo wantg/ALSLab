@@ -19,6 +19,13 @@ void UCMAnimLayers::NativeInitializeAnimation() {
     BaseAnimInstance = Cast<UCMAnimInstance>(GetOwningComponent()->GetAnimInstance());
 }
 
+void UCMAnimLayers::NativeUpdateAnimation(float DeltaSeconds) {
+    Super::NativeUpdateAnimation(DeltaSeconds);
+    if (!BaseAnimInstance) return;
+    RotationYawFromPreviousFrame = FMath::Clamp((BaseAnimInstance->Rotation.Yaw - BaseAnimInstance->RotationPreviousFrame.Yaw) / DeltaSeconds, -90.0f, 90.0f);
+    if (BaseAnimInstance->LocomotionDirection == ECMDirection::ED_Back) RotationYawFromPreviousFrame *= -1;
+}
+
 void UCMAnimLayers::IdleOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
     FSequencePlayerReference SequencePlayer;
     bool Result;
