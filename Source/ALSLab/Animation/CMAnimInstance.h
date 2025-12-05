@@ -16,6 +16,7 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
 
    public:
     virtual void NativeInitializeAnimation() override;
+    virtual void NativeUpdateAnimation(float DeltaSeconds) override;
     virtual void NativeThreadSafeUpdateAnimation(float DeltaSeconds) override;
 
     // ============================== IAnimInstanceInterface ==============================
@@ -48,4 +49,7 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
     EGait Gait = EGait::EG_Jog;
 
     friend UCMAnimLayers;
+
+    // ============================== Debug ==============================
+    void Debug();
 };

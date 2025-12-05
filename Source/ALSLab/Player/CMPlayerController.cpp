@@ -3,6 +3,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Kismet/GameplayStatics.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "ALSLab/Character/CMCharacter.h"
 #include "ALSLab/Character/CharacterSpec.h"
@@ -57,12 +58,23 @@ bool ACMPlayerController::InputKey(const FInputKeyEventArgs& Params) {
             return false;
         }
     }
+
     if (Params.Key == EKeys::One && Params.Event == EInputEvent::IE_Released) {
         Character->SetPosture(EPosture::EP_Unarmed);
     } else if (Params.Key == EKeys::Two && Params.Event == EInputEvent::IE_Released) {
         Character->SetPosture(EPosture::EP_Pistol);
     } else if (Params.Key == EKeys::Three && Params.Event == EInputEvent::IE_Released) {
         Character->SetPosture(EPosture::EP_Rifle);
+    }
+
+    if (Params.Key == EKeys::PageUp && Params.Event == EInputEvent::IE_Released) {
+        UGameplayStatics::SetGlobalTimeDilation(this, FMath::Clamp((UGameplayStatics::GetGlobalTimeDilation(this) + 0.1f), 0.1f, 2.0f));
+    } else if (Params.Key == EKeys::PageDown && Params.Event == EInputEvent::IE_Released) {
+        UGameplayStatics::SetGlobalTimeDilation(this, FMath::Clamp((UGameplayStatics::GetGlobalTimeDilation(this) - 0.1f), 0.1f, 1.0f));
+    } else if (Params.Key == EKeys::Home && Params.Event == EInputEvent::IE_Released) {
+        UGameplayStatics::SetGlobalTimeDilation(this, 1.0f);
+    } else if (Params.Key == EKeys::End && Params.Event == EInputEvent::IE_Released) {
+        UGameplayStatics::SetGlobalTimeDilation(this, 0.1f);
     }
 
     return Super::InputKey(Params);
