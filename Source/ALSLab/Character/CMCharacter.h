@@ -31,6 +31,7 @@ class ALSLAB_API ACMCharacter : public ACharacter {
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<UCameraComponent> Camera;
 
+    // ============================== Posture ==============================
    public:
     EPosture GetPosture() { return Posture; }
     void SetPosture(EPosture NewPosture);
@@ -38,4 +39,16 @@ class ALSLAB_API ACMCharacter : public ACharacter {
    protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab")
     EPosture Posture = EPosture::EP_Unarmed;
+
+    // ============================== Gait ==============================
+   public:
+    EGait GetGait() { return Gait; }
+    void SetGait(EGait NewGait);
+
+   protected:
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab")
+    EGait Gait = EGait::EG_Jog;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab")
+    TMap<EGait, FCharacterMovementSetting> MovementSettings;
 };

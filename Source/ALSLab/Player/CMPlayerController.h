@@ -8,7 +8,7 @@ class ACMCharacter;
 class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
-class UGameplayAbility;
+struct FInputActionInstance;
 
 UCLASS()
 class ALSLAB_API ACMPlayerController : public APlayerController {
@@ -30,16 +30,19 @@ class ALSLAB_API ACMPlayerController : public APlayerController {
     TArray<TObjectPtr<UInputMappingContext>> InputMappingContexts;
 
     UPROPERTY(EditDefaultsOnly, Category = "GASLab|Input|Movement")
-    TObjectPtr<UInputAction> MoveAction;
+    TObjectPtr<UInputAction> IA_Move;
 
     UPROPERTY(EditDefaultsOnly, Category = "GASLab|Input|Movement")
-    TObjectPtr<UInputAction> LookAction;
+    TObjectPtr<UInputAction> IA_Look;
 
     UPROPERTY(EditDefaultsOnly, Category = "GASLab|Input|Movement")
-    TObjectPtr<UInputAction> JumpAction;
+    TObjectPtr<UInputAction> IA_Jump;
 
-    void Move(const FInputActionValue& Value);
-    void Look(const FInputActionValue& Value);
-    void Jump();
-    void StopJumping();
+    UPROPERTY(EditDefaultsOnly, Category = "GASLab|Input|Movement")
+    TObjectPtr<UInputAction> IA_Aim;
+
+    void IA_Move_Handle(const FInputActionValue& Value);
+    void IA_Look_Handle(const FInputActionValue& Value);
+    void IA_Jump_Handle(const FInputActionInstance& ActionInstance);
+    void IA_Aim_Handle(const FInputActionInstance& ActionInstance);
 };

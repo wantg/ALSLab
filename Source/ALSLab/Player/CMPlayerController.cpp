@@ -5,19 +5,16 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "ALSLab/Character/CMCharacter.h"
-
-#define CharacterPerfom(Function)                                                           \
-    if (ACMCharacterPlayer* CMCharacterPlayer = Cast<ACMCharacterPlayer>(GetCharacter())) { \
-        CMCharacterPlayer->Function();                                                      \
-    }
+#include "ALSLab/Character/CharacterSpec.h"
 
 ACMPlayerController::ACMPlayerController() {
     InputMappingContexts = {
         LoadObject<UInputMappingContext>(nullptr, TEXT("/Game/ALSLab/Input/IMC_Movement")),
     };
-    JumpAction = LoadObject<UInputAction>(nullptr, TEXT("/Game/ALSLab/Input/IA_Jump"));
-    MoveAction = LoadObject<UInputAction>(nullptr, TEXT("/Game/ALSLab/Input/IA_Move"));
-    LookAction = LoadObject<UInputAction>(nullptr, TEXT("/Game/ALSLab/Input/IA_Look"));
+    IA_Move = LoadObject<UInputAction>(nullptr, TEXT("/Game/ALSLab/Input/IA_Move"));
+    IA_Look = LoadObject<UInputAction>(nullptr, TEXT("/Game/ALSLab/Input/IA_Look"));
+    IA_Jump = LoadObject<UInputAction>(nullptr, TEXT("/Game/ALSLab/Input/IA_Jump"));
+    IA_Aim  = LoadObject<UInputAction>(nullptr, TEXT("/Game/ALSLab/Input/IA_Aim"));
 }
 
 void ACMPlayerController::OnPossess(APawn* aPawn) {
@@ -38,10 +35,12 @@ void ACMPlayerController::SetupInputComponent() {
     UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent);
     if (!IsValid(EnhancedInputComponent)) return;
 
-    EnhancedInputComponent->BindAction(JumpAction, /*           */ ETriggerEvent::Started, /*   */ this, &ThisClass::Jump);
-    EnhancedInputComponent->BindAction(JumpAction, /*           */ ETriggerEvent::Completed, /* */ this, &ThisClass::StopJumping);
-    EnhancedInputComponent->BindAction(MoveAction, /*           */ ETriggerEvent::Triggered, /* */ this, &ThisClass::Move);
-    EnhancedInputComponent->BindAction(LookAction, /*           */ ETriggerEvent::Triggered, /* */ this, &ThisClass::Look);
+    EnhancedInputComponent->BindAction(IA_Move, /* */ ETriggerEvent::Triggered, /* */ this, &ThisClass::IA_Move_Handle);
+    EnhancedInputComponent->BindAction(IA_Look, /* */ ETriggerEvent::Triggered, /* */ this, &ThisClass::IA_Look_Handle);
+    EnhancedInputComponent->BindAction(IA_Jump, /* */ ETriggerEvent::Started, /*   */ this, &ThisClass::IA_Jump_Handle);
+    EnhancedInputComponent->BindAction(IA_Jump, /* */ ETriggerEvent::Completed, /* */ this, &ThisClass::IA_Jump_Handle);
+    EnhancedInputComponent->BindAction(IA_Aim, /*  */ ETriggerEvent::Started, /*   */ this, &ThisClass::IA_Aim_Handle);
+    EnhancedInputComponent->BindAction(IA_Aim, /*  */ ETriggerEvent::Completed, /* */ this, &ThisClass::IA_Aim_Handle);
 }
 
 bool ACMPlayerController::InputKey(const FInputKeyEventArgs& Params) {
@@ -69,7 +68,7 @@ bool ACMPlayerController::InputKey(const FInputKeyEventArgs& Params) {
     return Super::InputKey(Params);
 }
 
-void ACMPlayerController::Move(const FInputActionValue& Value) {
+void ACMPlayerController::IA_Move_Handle(const FInputActionValue& Value) {
     if (!IsValid(GetPawn())) return;
 
     const FVector2D MovementVector = Value.Get<FVector2D>();
@@ -83,21 +82,30 @@ void ACMPlayerController::Move(const FInputActionValue& Value) {
     GetPawn()->AddMovementInput(RightDirection, MovementVector.X);
 }
 
-void ACMPlayerController::Look(const FInputActionValue& Value) {
+void ACMPlayerController::IA_Look_Handle(const FInputActionValue& Value) {
     const FVector2D LookAxisVector = Value.Get<FVector2D>();
 
     AddYawInput(LookAxisVector.X);
     AddPitchInput(LookAxisVector.Y);
 }
 
-void ACMPlayerController::Jump() {
+void ACMPlayerController::IA_Jump_Handle(const FInputActionInstance& ActionInstance) {
     if (!IsValid(GetCharacter())) return;
+    ETriggerEvent TriggerEvent = ActionInstance.GetTriggerEvent();
 
-    GetCharacter()->Jump();
+    if (TriggerEvent == ETriggerEvent::Started) {
+        GetCharacter()->Jump();
+    } else if (TriggerEvent == ETriggerEvent::Completed) {
+        GetCharacter()->StopJumping();
+    }
 }
 
-void ACMPlayerController::StopJumping() {
-    if (!IsValid(GetCharacter())) return;
+void ACMPlayerController::IA_Aim_Handle(const FInputActionInstance& ActionInstance) {
+    ETriggerEvent TriggerEvent = ActionInstance.GetTriggerEvent();
 
-    GetCharacter()->StopJumping();
+    if (TriggerEvent == ETriggerEvent::Started) {
+        Character->SetGait(EGait::EG_Walk);
+    } else if (TriggerEvent == ETriggerEvent::Completed) {
+        Character->SetGait(EGait::EG_Jog);
+    }
 }

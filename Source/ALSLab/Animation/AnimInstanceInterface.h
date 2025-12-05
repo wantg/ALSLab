@@ -15,5 +15,8 @@ class ALSLAB_API IAnimInstanceInterface {
 
    public:
     UFUNCTION(BlueprintCallable)
-    virtual void SetPosture(EPosture NewPosture) = 0;
+    virtual void SetPosture(EPosture Posture) = 0;
+
+    UFUNCTION(BlueprintCallable)
+    virtual void SetGait(EGait Gait) = 0;
 };

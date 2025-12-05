@@ -1,4 +1,5 @@
 #include "ALSLab/Animation/CMAnimInstance.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "SequencePlayerLibrary.h"
 #include "ALSLab/Character/CMCharacter.h"
 
@@ -24,6 +25,7 @@ void UCMAnimInstance::NativeInitializeAnimation() {
 
 void UCMAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaTime) {
     Super::NativeThreadSafeUpdateAnimation(DeltaTime);
+    Velocity = Character->GetCharacterMovement()->Velocity;
 }
 
 void UCMAnimInstance::IdleOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {

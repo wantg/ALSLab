@@ -2,6 +2,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "ALSLab/Animation/AnimInstanceInterface.h"
 
 ACMCharacter::ACMCharacter() {
     PrimaryActorTick.bCanEverTick = false;
@@ -20,10 +22,18 @@ ACMCharacter::ACMCharacter() {
     Camera = CreateDefaultSubobject<UCameraComponent>("Camera");
     Camera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);
     Camera->bUsePawnControlRotation = false;
+
+    MovementSettings = {
+        {EGait::EG_Jog, FCharacterMovementSetting{800.0f, 800.0f, 1200.0f, 1.0f, 0.0f, true}},
+        {EGait::EG_Walk, FCharacterMovementSetting{250.0f, 250.0f, 250.0f, 1.0f, 0.0f, true}},
+    };
 }
 
 void ACMCharacter::BeginPlay() {
     Super::BeginPlay();
+    if (IAnimInstanceInterface* AnimInstanceInterface = Cast<IAnimInstanceInterface>(GetMesh()->GetAnimInstance())) {
+        AnimInstanceInterface->SetGait(Gait);
+    }
     GetMesh()->LinkAnimClassLayers(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/ALSLab/Animations/ABP_Character_Layers.ABP_Character_Layers_C")));
 }
 
@@ -35,6 +45,7 @@ void ACMCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
     Super::SetupPlayerInputComponent(PlayerInputComponent);
 }
 
+// ============================== Posture ==============================
 void ACMCharacter::SetPosture(EPosture NewPosture) {
     Posture = NewPosture;
     switch (Posture) {
@@ -47,5 +58,21 @@ void ACMCharacter::SetPosture(EPosture NewPosture) {
     case EPosture::EP_Rifle:
         GetMesh()->LinkAnimClassLayers(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/ALSLab/Animations/ABP_Character_Layers_Rifle.ABP_Character_Layers_Rifle_C")));
         break;
+    }
+}
+
+// ============================== Gait ==============================
+void ACMCharacter::SetGait(EGait NewGait) {
+    Gait = NewGait;
+    if (IAnimInstanceInterface* AnimInstanceInterface = Cast<IAnimInstanceInterface>(GetMesh()->GetAnimInstance())) {
+        AnimInstanceInterface->SetGait(Gait);
+    }
+    if (FCharacterMovementSetting* MovementSetting = MovementSettings.Find(Gait)) {
+        GetCharacterMovement()->MaxWalkSpeed                = MovementSetting->MaxWalkSpeed;
+        GetCharacterMovement()->MaxAcceleration             = MovementSetting->MaxAcceleration;
+        GetCharacterMovement()->BrakingDecelerationWalking  = MovementSetting->BrakingDecelerationWalking;
+        GetCharacterMovement()->BrakingFrictionFactor       = MovementSetting->BrakingFrictionFactor;
+        GetCharacterMovement()->BrakingFriction             = MovementSetting->BrakingFriction;
+        GetCharacterMovement()->bUseSeparateBrakingFriction = MovementSetting->UseSeparateBrakingFriction;
     }
 }
