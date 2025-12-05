@@ -2,6 +2,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "SequencePlayerLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "KismetAnimationLibrary.h"
 #include "ALSLab/Character/CMCharacter.h"
 
 void UCMAnimInstance::NativeInitializeAnimation() {
@@ -27,11 +28,32 @@ void UCMAnimInstance::NativeInitializeAnimation() {
 void UCMAnimInstance::NativeUpdateAnimation(float DeltaSeconds) {
     Super::NativeUpdateAnimation(DeltaSeconds);
     Debug();
-}
 
-void UCMAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaTime) {
-    Super::NativeThreadSafeUpdateAnimation(DeltaTime);
-    Velocity = Character->GetCharacterMovement()->Velocity;
+    Velocity      = Character->GetCharacterMovement()->Velocity;
+    Rotation      = GetOwningActor()->GetActorRotation();
+    LocomotionAngle = UKismetAnimationLibrary::CalculateDirection(Velocity, Rotation);
+
+    switch (LocomotionDirection) {
+    case ECMDirection::ED_Forward:
+        if (FMath::Abs(LocomotionAngle) < 65.0f) return;
+        break;
+    case ECMDirection::ED_Back:
+        if (FMath::Abs(LocomotionAngle) > 180.0f - 45.0f - 20.0f) return;
+        break;
+    case ECMDirection::ED_Left:
+        if (LocomotionAngle < -25.0f && LocomotionAngle > -155.0f) return;
+        break;
+    case ECMDirection::ED_Right:
+        if (LocomotionAngle > 25.0f && LocomotionAngle < 155.0f) return;
+        break;
+    }
+    if (FMath::Abs(LocomotionAngle) < 45.0f) {
+        LocomotionDirection = ECMDirection::ED_Forward;
+    } else if (FMath::Abs(LocomotionAngle) > 180.0f - 45.0f) {
+        LocomotionDirection = ECMDirection::ED_Back;
+    } else {
+        LocomotionDirection = LocomotionAngle > 0 ? ECMDirection::ED_Right : ECMDirection::ED_Left;
+    }
 }
 
 void UCMAnimInstance::IdleOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
@@ -56,8 +78,9 @@ void UCMAnimInstance::IdleOnUpdate(const FAnimUpdateContext& Context, const FAni
 }
 
 void UCMAnimInstance::Debug() {
-    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("    Gait: %s"), *UEnum::GetDisplayValueAsText(Gait).ToString()), true, true, FColor::Orange, 1.0f, "Gait");
-    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity: %.4f"), Velocity.Size2D()), true, true, FLinearColor::Blue, 1.0f, "Velocity");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Gait: %s"), *UEnum::GetDisplayValueAsText(Gait).ToString()), true, true, FColor::White, 1.0f, "Gait");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity: %.4f"), Velocity.Size2D()), true, true, FLinearColor::White, 1.0f, "Velocity");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Locomotion Direction: %s"), *UEnum::GetDisplayValueAsText(LocomotionDirection).ToString()), true, true, FColor::White, 1.0f, "LocomotionDirection");
 
     FVector StartLocation = GetOwningActor()->GetActorLocation();
     StartLocation.Z       = 1.0f;

@@ -5,6 +5,7 @@
 #include "ALSLab/Animation/AnimInstanceInterface.h"
 #include "Animation/AnimExecutionContext.h"
 #include "Animation/AnimNodeReference.h"
+#include "ALSLab/Misc/Misc.h"
 #include "CMAnimInstance.generated.h"
 
 class ACMCharacter;
@@ -17,7 +18,6 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
    public:
     virtual void NativeInitializeAnimation() override;
     virtual void NativeUpdateAnimation(float DeltaSeconds) override;
-    virtual void NativeThreadSafeUpdateAnimation(float DeltaSeconds) override;
 
     // ============================== IAnimInstanceInterface ==============================
    public:
@@ -47,6 +47,15 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
     EGait Gait = EGait::EG_Jog;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    FRotator Rotation;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    float LocomotionAngle;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    ECMDirection LocomotionDirection;
 
     friend UCMAnimLayers;
 

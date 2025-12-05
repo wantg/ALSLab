@@ -3,9 +3,15 @@
 #include "ALSLab/Animation/CMAnimInstance.h"
 
 UCMAnimLayers::UCMAnimLayers() {
-    IdleAnimSequence = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Idle/MM_Unarmed_Idle_Ready"));
-    WalkAnimSequence = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Walk/MM_Unarmed_Walk_Fwd"));
-    JogAnimSequence  = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Fwd"));
+    IdleAnimSequence        = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Idle/MM_Unarmed_Idle_Ready"));
+    WalkForwardAnimSequence = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Walk/MM_Unarmed_Walk_Fwd"));
+    WalkBackAnimSequence    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Walk/MM_Unarmed_Walk_Bwd"));
+    WalkLeftAnimSequence    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Walk/MM_Unarmed_Walk_Left"));
+    WalkRightAnimSequence   = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Walk/MM_Unarmed_Walk_Right"));
+    JogForwardAnimSequence  = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Fwd"));
+    JogBackAnimSequence     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Bwd"));
+    JogLeftAnimSequence     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Left"));
+    JogRightAnimSequence    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Right"));
 }
 
 void UCMAnimLayers::NativeInitializeAnimation() {
@@ -24,10 +30,36 @@ void UCMAnimLayers::MovementOnUpdate(const FAnimUpdateContext& Context, const FA
     UAnimSequenceBase* Sequence = nullptr;
     switch (BaseAnimInstance->Gait) {
     case EGait::EG_Walk:
-        Sequence = WalkAnimSequence;
+        switch (BaseAnimInstance->LocomotionDirection) {
+        case ECMDirection::ED_Forward:
+            Sequence = WalkForwardAnimSequence;
+            break;
+        case ECMDirection::ED_Back:
+            Sequence = WalkBackAnimSequence;
+            break;
+        case ECMDirection::ED_Left:
+            Sequence = WalkLeftAnimSequence;
+            break;
+        case ECMDirection::ED_Right:
+            Sequence = WalkRightAnimSequence;
+            break;
+        }
         break;
     case EGait::EG_Jog:
-        Sequence = JogAnimSequence;
+        switch (BaseAnimInstance->LocomotionDirection) {
+        case ECMDirection::ED_Forward:
+            Sequence = JogForwardAnimSequence;
+            break;
+        case ECMDirection::ED_Back:
+            Sequence = JogBackAnimSequence;
+            break;
+        case ECMDirection::ED_Left:
+            Sequence = JogLeftAnimSequence;
+            break;
+        case ECMDirection::ED_Right:
+            Sequence = JogRightAnimSequence;
+            break;
+        }
         break;
     default:
         return;
