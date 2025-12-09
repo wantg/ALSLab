@@ -29,36 +29,36 @@ class ALSLAB_API UCMAnimLayers : public UAnimInstance {
     // ============================== Animation Sequence ==============================
    protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Idle", Transient)
-    UAnimSequence* IdleAnimSequence;
+    TObjectPtr<UAnimSequence> AS_Idle;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Walk", Transient)
-    UAnimSequence* WalkForwardAnimSequence;
+    TObjectPtr<UAnimSequence> AS_WalkForward;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Walk", Transient)
-    UAnimSequence* WalkBackAnimSequence;
+    TObjectPtr<UAnimSequence> AS_WalkBack;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Walk", Transient)
-    UAnimSequence* WalkLeftAnimSequence;
+    TObjectPtr<UAnimSequence> AS_WalkLeft;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Walk", Transient)
-    UAnimSequence* WalkRightAnimSequence;
+    TObjectPtr<UAnimSequence> AS_WalkRight;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Jog", Transient)
-    UAnimSequence* JogForwardAnimSequence;
+    TObjectPtr<UAnimSequence> AS_JogForward;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Jog", Transient)
-    UAnimSequence* JogBackAnimSequence;
+    TObjectPtr<UAnimSequence> AS_JogBack;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Jog", Transient)
-    UAnimSequence* JogLeftAnimSequence;
+    TObjectPtr<UAnimSequence> AS_JogLeft;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Jog", Transient)
-    UAnimSequence* JogRightAnimSequence;
+    TObjectPtr<UAnimSequence> AS_JogRight;
 
     // ============================== Reference ==============================
    protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
-    UCMAnimInstance* BaseAnimInstance;
+    TObjectPtr<UCMAnimInstance> BaseAnimInstance;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
     float RotationYawFromPreviousFrame;

@@ -62,6 +62,9 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
 
     friend UCMAnimLayers;
 
+    private:
+    void UpdateLocomotionDirection();
+
     // ============================== Debug ==============================
     void Debug();
 };

@@ -31,6 +31,7 @@ ACMCharacter::ACMCharacter() {
 
 void ACMCharacter::BeginPlay() {
     Super::BeginPlay();
+    SetGait(Gait);
     if (IAnimInstanceInterface* AnimInstanceInterface = Cast<IAnimInstanceInterface>(GetMesh()->GetAnimInstance())) {
         AnimInstanceInterface->SetGait(Gait);
     }

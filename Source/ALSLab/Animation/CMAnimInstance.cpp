@@ -34,7 +34,10 @@ void UCMAnimInstance::NativeUpdateAnimation(float DeltaSeconds) {
     RotationPreviousFrame = Rotation;
     Rotation              = GetOwningActor()->GetActorRotation();
     LocomotionAngle       = UKismetAnimationLibrary::CalculateDirection(Velocity, Rotation);
+    UpdateLocomotionDirection();
+}
 
+void UCMAnimInstance::UpdateLocomotionDirection() {
     switch (LocomotionDirection) {
     case ECMDirection::ED_Forward:
         if (FMath::Abs(LocomotionAngle) < 65.0f) return;
@@ -86,24 +89,25 @@ void UCMAnimInstance::Debug() {
 
     FVector StartLocation = GetOwningActor()->GetActorLocation();
     StartLocation.Z       = 1.0f;
-    FVector EndLocation   = StartLocation + Velocity.GetClampedToMaxSize(100.0);
+
+    FVector VelocityEndLocation = StartLocation + Velocity.GetClampedToMaxSize(100.0);
     UKismetSystemLibrary::DrawDebugArrow(
-        this,           // const UObject* WorldContextObject,
-        StartLocation,  // const FVector LineStart,
-        EndLocation,    // const FVector LineEnd,
-        4.0f,           // float ArrowSize,
-        FColor::Orange, // FLinearColor LineColor,
-        0.0f,           // float Duration=0.f,
-        4.0f            // float Thickness = 0.f,
+        this,                // const UObject* WorldContextObject,
+        StartLocation,       // const FVector LineStart,
+        VelocityEndLocation, // const FVector LineEnd,
+        4.0f,                // float ArrowSize,
+        FColor::Orange,      // FLinearColor LineColor,
+        0.0f,                // float Duration=0.f,
+        4.0f                 // float Thickness = 0.f,
         // EDrawDebugSceneDepthPriorityGroup DepthPriority = EDrawDebugSceneDepthPriorityGroup::World
     );
 
     UKismetSystemLibrary::DrawDebugString(
-        this,          // const UObject* WorldContextObject,
-        EndLocation,   // const FVector TextLocation,
-        "Velocity",    // const FString& Text,
-        nullptr,       // class AActor* TestBaseActor = NULL,
-        FColor::Orange // FLinearColor TextColor = FLinearColor::White,
-                       // float Duration=0.f
+        this,                // const UObject* WorldContextObject,
+        VelocityEndLocation, // const FVector TextLocation,
+        "Velocity",          // const FString& Text,
+        nullptr,             // class AActor* TestBaseActor = NULL,
+        FColor::Orange       // FLinearColor TextColor = FLinearColor::White,
+                             // float Duration=0.f
     );
 }
