@@ -12,6 +12,7 @@ public class ALSLab : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[] { 
 			"AnimGraphRuntime",
+			"AnimationLocomotionLibraryRuntime",
 			"UMG"
 		});
 

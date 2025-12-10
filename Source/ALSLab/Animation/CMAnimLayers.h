@@ -26,6 +26,12 @@ class ALSLAB_API UCMAnimLayers : public UAnimInstance {
     UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
     void MovementOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
 
+    UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
+    void StopOnBecomeRelevant(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
+
+    UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
+    void StopOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
+
     // ============================== Animation Sequence ==============================
    protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Idle", Transient)
@@ -54,6 +60,30 @@ class ALSLAB_API UCMAnimLayers : public UAnimInstance {
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Jog", Transient)
     TObjectPtr<UAnimSequence> AS_JogRight;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkStopForward;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkStopBack;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkStopLeft;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkStopRight;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogStopForward;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogStopBack;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogStopLeft;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Stop|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogStopRight;
 
     // ============================== Reference ==============================
    protected:

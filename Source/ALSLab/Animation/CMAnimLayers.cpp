@@ -1,5 +1,10 @@
 #include "ALSLab/Animation/CMAnimLayers.h"
 #include "SequencePlayerLibrary.h"
+#include "SequenceEvaluatorLibrary.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "AnimCharacterMovementLibrary.h"
+#include "AnimDistanceMatchingLibrary.h"
 #include "ALSLab/Animation/CMAnimInstance.h"
 
 UCMAnimLayers::UCMAnimLayers() {
@@ -14,6 +19,15 @@ UCMAnimLayers::UCMAnimLayers() {
     AS_JogBack    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Bwd"));
     AS_JogLeft    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Left"));
     AS_JogRight   = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Cycle/Jog/MM_Unarmed_Jog_Right"));
+
+    AS_WalkStopForward = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Walk/MM_Unarmed_Walk_Fwd_Stop"));
+    AS_WalkStopBack    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Walk/MM_Unarmed_Walk_Bwd_Stop"));
+    AS_WalkStopLeft    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Walk/MM_Unarmed_Walk_Left_Stop"));
+    AS_WalkStopRight   = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Walk/MM_Unarmed_Walk_Right_Stop"));
+    AS_JogStopForward  = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Jog/MM_Unarmed_Jog_Fwd_Stop"));
+    AS_JogStopBack     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Jog/MM_Unarmed_Jog_Bwd_Stop"));
+    AS_JogStopLeft     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Jog/MM_Unarmed_Jog_Left_Stop"));
+    AS_JogStopRight    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Jog/MM_Unarmed_Jog_Right_Stop"));
 }
 
 void UCMAnimLayers::NativeInitializeAnimation() {
@@ -76,4 +90,63 @@ void UCMAnimLayers::MovementOnUpdate(const FAnimUpdateContext& Context, const FA
     EAnimNodeReferenceConversionResult ConversionResult;
     FSequencePlayerReference SequencePlayer = USequencePlayerLibrary::ConvertToSequencePlayer(NodeReference, ConversionResult);
     USequencePlayerLibrary::SetSequenceWithInertialBlending(Context, SequencePlayer, Sequence, 0.2f);
+}
+
+void UCMAnimLayers::StopOnBecomeRelevant(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
+    UAnimSequenceBase* Sequence = nullptr;
+    switch (BaseAnimInstance->Gait) {
+    case EGait::EG_Walk:
+        switch (BaseAnimInstance->LocomotionDirection) {
+        case ECMDirection::ED_Forward:
+            Sequence = AS_WalkStopForward;
+            break;
+        case ECMDirection::ED_Back:
+            Sequence = AS_WalkStopBack;
+            break;
+        case ECMDirection::ED_Left:
+            Sequence = AS_WalkStopLeft;
+            break;
+        case ECMDirection::ED_Right:
+            Sequence = AS_WalkStopRight;
+            break;
+        }
+        break;
+    case EGait::EG_Jog:
+        switch (BaseAnimInstance->LocomotionDirection) {
+        case ECMDirection::ED_Forward:
+            Sequence = AS_JogStopForward;
+            break;
+        case ECMDirection::ED_Back:
+            Sequence = AS_JogStopBack;
+            break;
+        case ECMDirection::ED_Left:
+            Sequence = AS_JogStopLeft;
+            break;
+        case ECMDirection::ED_Right:
+            Sequence = AS_JogStopRight;
+            break;
+        }
+        break;
+    default:
+        return;
+    }
+    EAnimNodeReferenceConversionResult ConversionResult;
+    FSequenceEvaluatorReference SequenceEvaluator = USequenceEvaluatorLibrary::ConvertToSequenceEvaluator(NodeReference, ConversionResult);
+    USequenceEvaluatorLibrary::SetSequenceWithInertialBlending(Context, SequenceEvaluator, Sequence, 0.2f);
+    USequenceEvaluatorLibrary::SetExplicitTime(SequenceEvaluator, 0.0f);
+}
+
+void UCMAnimLayers::StopOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
+    EAnimNodeReferenceConversionResult ConversionResult;
+    FSequenceEvaluatorReference SequenceEvaluator = USequenceEvaluatorLibrary::ConvertToSequenceEvaluator(NodeReference, ConversionResult);
+
+    UCharacterMovementComponent* CMC = Cast<ACharacter>(BaseAnimInstance->GetOwningActor())->GetCharacterMovement();
+    FVector PredictStopLocation      = UAnimCharacterMovementLibrary::PredictGroundMovementStopLocation(BaseAnimInstance->Velocity, CMC->bUseSeparateBrakingFriction, CMC->BrakingFriction, CMC->GroundFriction, CMC->BrakingFrictionFactor, CMC->BrakingDecelerationWalking);
+    float PredictStopDistance        = PredictStopLocation.Size2D();
+    if (PredictStopDistance > 0.0f) {
+        UAnimDistanceMatchingLibrary::DistanceMatchToTarget(SequenceEvaluator, PredictStopDistance, "Distance");
+        return;
+    }
+
+    USequenceEvaluatorLibrary::AdvanceTime(Context, SequenceEvaluator, 1.0f);
 }

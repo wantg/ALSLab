@@ -60,6 +60,9 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
     ECMDirection LocomotionDirection;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    FVector Acceleration;
+
     friend UCMAnimLayers;
 
     private:

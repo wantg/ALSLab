@@ -35,6 +35,8 @@ void UCMAnimInstance::NativeUpdateAnimation(float DeltaSeconds) {
     Rotation              = GetOwningActor()->GetActorRotation();
     LocomotionAngle       = UKismetAnimationLibrary::CalculateDirection(Velocity, Rotation);
     UpdateLocomotionDirection();
+
+    Acceleration = Character->GetCharacterMovement()->GetCurrentAcceleration();
 }
 
 void UCMAnimInstance::UpdateLocomotionDirection() {
@@ -109,5 +111,26 @@ void UCMAnimInstance::Debug() {
         nullptr,             // class AActor* TestBaseActor = NULL,
         FColor::Orange       // FLinearColor TextColor = FLinearColor::White,
                              // float Duration=0.f
+    );
+
+    FVector AccelerationEndLocation = StartLocation + Acceleration.GetClampedToMaxSize(100.0);
+    UKismetSystemLibrary::DrawDebugArrow(
+        this,                    // const UObject* WorldContextObject,
+        StartLocation,           // const FVector LineStart,
+        AccelerationEndLocation, // const FVector LineEnd,
+        4.0f,                    // float ArrowSize,
+        FColor::Yellow,          // FLinearColor LineColor,
+        0.0f,                    // float Duration=0.f,
+        4.0f                     // float Thickness = 0.f,
+        // EDrawDebugSceneDepthPriorityGroup DepthPriority = EDrawDebugSceneDepthPriorityGroup::World
+    );
+
+    UKismetSystemLibrary::DrawDebugString(
+        this,                    // const UObject* WorldContextObject,
+        AccelerationEndLocation, // const FVector TextLocation,
+        "Acceleration",          // const FString& Text,
+        nullptr,                 // class AActor* TestBaseActor = NULL,
+        FColor::Yellow           // FLinearColor TextColor = FLinearColor::White,
+                                 // float Duration=0.f
     );
 }
