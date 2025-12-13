@@ -30,36 +30,44 @@ void UCMAnimInstance::NativeUpdateAnimation(float DeltaSeconds) {
     Super::NativeUpdateAnimation(DeltaSeconds);
     Debug();
 
-    Velocity              = Character->GetCharacterMovement()->Velocity;
+    GaitPreviousFrame = Gait;
+    Gait              = DesiredGait;
+
+    Velocity                       = Character->GetCharacterMovement()->Velocity;
+    VelocityAngle                  = UKismetAnimationLibrary::CalculateDirection(Velocity * FVector{1.0f, 1.0f, 0.0f}, Rotation);
+    VelocityDirectionPreviousFrame = VelocityDirection;
+    VelocityDirection              = CalculateDirection(VelocityDirection, VelocityAngle);
+
+    LocationPreviousFrame = Location;
+    Location              = GetOwningActor()->GetActorLocation();
+
     RotationPreviousFrame = Rotation;
     Rotation              = GetOwningActor()->GetActorRotation();
-    LocomotionAngle       = UKismetAnimationLibrary::CalculateDirection(Velocity, Rotation);
-    UpdateLocomotionDirection();
 
     Acceleration = Character->GetCharacterMovement()->GetCurrentAcceleration();
 }
 
-void UCMAnimInstance::UpdateLocomotionDirection() {
-    switch (LocomotionDirection) {
+ECMDirection UCMAnimInstance::CalculateDirection(ECMDirection CurrentDirection, float Angle) {
+    switch (CurrentDirection) {
     case ECMDirection::ED_Forward:
-        if (FMath::Abs(LocomotionAngle) < 65.0f) return;
+        if (FMath::Abs(Angle) < 65.0f) return CurrentDirection;
         break;
     case ECMDirection::ED_Back:
-        if (FMath::Abs(LocomotionAngle) > 180.0f - 45.0f - 20.0f) return;
+        if (FMath::Abs(Angle) > 180.0f - 45.0f - 20.0f) return CurrentDirection;
         break;
     case ECMDirection::ED_Left:
-        if (LocomotionAngle < -25.0f && LocomotionAngle > -155.0f) return;
+        if (Angle < -25.0f && Angle > -155.0f) return CurrentDirection;
         break;
     case ECMDirection::ED_Right:
-        if (LocomotionAngle > 25.0f && LocomotionAngle < 155.0f) return;
+        if (Angle > 25.0f && Angle < 155.0f) return CurrentDirection;
         break;
     }
-    if (FMath::Abs(LocomotionAngle) < 45.0f) {
-        LocomotionDirection = ECMDirection::ED_Forward;
-    } else if (FMath::Abs(LocomotionAngle) > 180.0f - 45.0f) {
-        LocomotionDirection = ECMDirection::ED_Back;
+    if (FMath::Abs(Angle) < 45.0f) {
+        return ECMDirection::ED_Forward;
+    } else if (FMath::Abs(Angle) > 180.0f - 45.0f) {
+        return ECMDirection::ED_Back;
     } else {
-        LocomotionDirection = LocomotionAngle > 0 ? ECMDirection::ED_Right : ECMDirection::ED_Left;
+        return Angle > 0 ? ECMDirection::ED_Right : ECMDirection::ED_Left;
     }
 }
 
@@ -87,7 +95,7 @@ void UCMAnimInstance::IdleOnUpdate(const FAnimUpdateContext& Context, const FAni
 void UCMAnimInstance::Debug() {
     UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Gait: %s"), *UEnum::GetDisplayValueAsText(Gait).ToString()), true, true, FColor::White, 1.0f, "Gait");
     UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity: %.4f"), Velocity.Size2D()), true, true, FLinearColor::White, 1.0f, "Velocity");
-    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Locomotion Direction: %s"), *UEnum::GetDisplayValueAsText(LocomotionDirection).ToString()), true, true, FColor::White, 1.0f, "LocomotionDirection");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity Direction: %s"), *UEnum::GetDisplayValueAsText(VelocityDirection).ToString()), true, true, FColor::White, 1.0f, "VelocityDirection");
 
     FVector StartLocation = GetOwningActor()->GetActorLocation();
     StartLocation.Z       = 1.0f;
@@ -122,7 +130,7 @@ void UCMAnimInstance::Debug() {
         FColor::Yellow,          // FLinearColor LineColor,
         0.0f,                    // float Duration=0.f,
         4.0f                     // float Thickness = 0.f,
-        // EDrawDebugSceneDepthPriorityGroup DepthPriority = EDrawDebugSceneDepthPriorityGroup::World
+                                 // EDrawDebugSceneDepthPriorityGroup DepthPriority = EDrawDebugSceneDepthPriorityGroup::World
     );
 
     UKismetSystemLibrary::DrawDebugString(

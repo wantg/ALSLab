@@ -22,7 +22,7 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
     // ============================== IAnimInstanceInterface ==============================
    public:
     virtual void SetPosture(EPosture NewPosture) override { Posture = NewPosture; }
-    virtual void SetGait(EGait NewGait) override { Gait = NewGait; }
+    virtual void SetGait(EGait NewDesiredGait) override { DesiredGait = NewDesiredGait; }
 
    protected:
     UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
@@ -40,33 +40,53 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
     TObjectPtr<ACMCharacter> Character;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
-    FVector Velocity;
-
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
     EPosture Posture = EPosture::EP_Unarmed;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    // Velocity
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Velocity", Transient)
+    FVector Velocity;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Velocity", Transient)
+    float VelocityAngle;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Velocity", Transient)
+    ECMDirection VelocityDirection;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Velocity", Transient)
+    ECMDirection VelocityDirectionPreviousFrame;
+
+    // Gait
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Gait", Transient)
+    EGait DesiredGait;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Gait", Transient)
     EGait Gait = EGait::EG_Jog;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
-    FRotator RotationPreviousFrame;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Gait", Transient)
+    EGait GaitPreviousFrame;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    // Location
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Location", Transient)
+    FVector Location;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Location", Transient)
+    FVector LocationPreviousFrame;
+
+    // Rotation
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Rotation", Transient)
     FRotator Rotation;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
-    float LocomotionAngle;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Rotation", Transient)
+    FRotator RotationPreviousFrame;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
-    ECMDirection LocomotionDirection;
-
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference", Transient)
+    // Acceleration
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Acceleration", Transient)
     FVector Acceleration;
 
     friend UCMAnimLayers;
 
-    private:
-    void UpdateLocomotionDirection();
+   private:
+    ECMDirection CalculateDirection(ECMDirection CurrentDirection, float Angle);
 
     // ============================== Debug ==============================
     void Debug();

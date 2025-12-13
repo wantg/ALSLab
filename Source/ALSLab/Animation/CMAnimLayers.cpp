@@ -28,6 +28,15 @@ UCMAnimLayers::UCMAnimLayers() {
     AS_JogStopBack     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Jog/MM_Unarmed_Jog_Bwd_Stop"));
     AS_JogStopLeft     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Jog/MM_Unarmed_Jog_Left_Stop"));
     AS_JogStopRight    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Stop/Jog/MM_Unarmed_Jog_Right_Stop"));
+
+    AS_WalkStartForward = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Walk/MM_Unarmed_Walk_Fwd_Start"));
+    AS_WalkStartBack    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Walk/MM_Unarmed_Walk_Bwd_Start"));
+    AS_WalkStartLeft    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Walk/MM_Unarmed_Walk_Left_Start"));
+    AS_WalkStartRight   = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Walk/MM_Unarmed_Walk_Right_Start"));
+    AS_JogStartForward  = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Jog/MM_Unarmed_Jog_Fwd_Start"));
+    AS_JogStartBack     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Jog/MM_Unarmed_Jog_Bwd_Start"));
+    AS_JogStartLeft     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Jog/MM_Unarmed_Jog_Left_Start"));
+    AS_JogStartRight    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Jog/MM_Unarmed_Jog_Right_Start"));
 }
 
 void UCMAnimLayers::NativeInitializeAnimation() {
@@ -39,7 +48,7 @@ void UCMAnimLayers::NativeUpdateAnimation(float DeltaSeconds) {
     Super::NativeUpdateAnimation(DeltaSeconds);
     if (!BaseAnimInstance) return;
     RotationYawFromPreviousFrame = FMath::Clamp((BaseAnimInstance->Rotation.Yaw - BaseAnimInstance->RotationPreviousFrame.Yaw) / DeltaSeconds, -90.0f, 90.0f);
-    if (BaseAnimInstance->LocomotionDirection == ECMDirection::ED_Back) RotationYawFromPreviousFrame *= -1;
+    if (BaseAnimInstance->VelocityDirection == ECMDirection::ED_Back) RotationYawFromPreviousFrame *= -1;
 }
 
 void UCMAnimLayers::IdleOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
@@ -53,7 +62,7 @@ void UCMAnimLayers::MovementOnUpdate(const FAnimUpdateContext& Context, const FA
     UAnimSequenceBase* Sequence = nullptr;
     switch (BaseAnimInstance->Gait) {
     case EGait::EG_Walk:
-        switch (BaseAnimInstance->LocomotionDirection) {
+        switch (BaseAnimInstance->VelocityDirection) {
         case ECMDirection::ED_Forward:
             Sequence = AS_WalkForward;
             break;
@@ -69,7 +78,7 @@ void UCMAnimLayers::MovementOnUpdate(const FAnimUpdateContext& Context, const FA
         }
         break;
     case EGait::EG_Jog:
-        switch (BaseAnimInstance->LocomotionDirection) {
+        switch (BaseAnimInstance->VelocityDirection) {
         case ECMDirection::ED_Forward:
             Sequence = AS_JogForward;
             break;
@@ -96,7 +105,7 @@ void UCMAnimLayers::StopOnBecomeRelevant(const FAnimUpdateContext& Context, cons
     UAnimSequenceBase* Sequence = nullptr;
     switch (BaseAnimInstance->Gait) {
     case EGait::EG_Walk:
-        switch (BaseAnimInstance->LocomotionDirection) {
+        switch (BaseAnimInstance->VelocityDirection) {
         case ECMDirection::ED_Forward:
             Sequence = AS_WalkStopForward;
             break;
@@ -112,7 +121,7 @@ void UCMAnimLayers::StopOnBecomeRelevant(const FAnimUpdateContext& Context, cons
         }
         break;
     case EGait::EG_Jog:
-        switch (BaseAnimInstance->LocomotionDirection) {
+        switch (BaseAnimInstance->VelocityDirection) {
         case ECMDirection::ED_Forward:
             Sequence = AS_JogStopForward;
             break;
@@ -149,4 +158,56 @@ void UCMAnimLayers::StopOnUpdate(const FAnimUpdateContext& Context, const FAnimN
     }
 
     USequenceEvaluatorLibrary::AdvanceTime(Context, SequenceEvaluator, 1.0f);
+}
+
+void UCMAnimLayers::StartOnBecomeRelevant(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
+    UAnimSequenceBase* Sequence = nullptr;
+    switch (BaseAnimInstance->Gait) {
+    case EGait::EG_Walk:
+        switch (BaseAnimInstance->VelocityDirection) {
+        case ECMDirection::ED_Forward:
+            Sequence = AS_WalkStartForward;
+            break;
+        case ECMDirection::ED_Back:
+            Sequence = AS_WalkStartBack;
+            break;
+        case ECMDirection::ED_Left:
+            Sequence = AS_WalkStartLeft;
+            break;
+        case ECMDirection::ED_Right:
+            Sequence = AS_WalkStartRight;
+            break;
+        }
+        break;
+    case EGait::EG_Jog:
+        switch (BaseAnimInstance->VelocityDirection) {
+        case ECMDirection::ED_Forward:
+            Sequence = AS_JogStartForward;
+            break;
+        case ECMDirection::ED_Back:
+            Sequence = AS_JogStartBack;
+            break;
+        case ECMDirection::ED_Left:
+            Sequence = AS_JogStartLeft;
+            break;
+        case ECMDirection::ED_Right:
+            Sequence = AS_JogStartRight;
+            break;
+        }
+        break;
+    default:
+        return;
+    }
+    EAnimNodeReferenceConversionResult ConversionResult;
+    FSequenceEvaluatorReference SequenceEvaluator = USequenceEvaluatorLibrary::ConvertToSequenceEvaluator(NodeReference, ConversionResult);
+    USequenceEvaluatorLibrary::SetSequenceWithInertialBlending(Context, SequenceEvaluator, Sequence, 0.2f);
+    USequenceEvaluatorLibrary::SetExplicitTime(SequenceEvaluator, 0.0f);
+}
+
+void UCMAnimLayers::StartOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
+    EAnimNodeReferenceConversionResult ConversionResult;
+    FSequenceEvaluatorReference SequenceEvaluator = USequenceEvaluatorLibrary::ConvertToSequenceEvaluator(NodeReference, ConversionResult);
+
+    float DistanceTraveled = (BaseAnimInstance->Location, BaseAnimInstance->LocationPreviousFrame).Size2D();
+    UAnimDistanceMatchingLibrary::AdvanceTimeByDistanceMatching(Context, SequenceEvaluator, DistanceTraveled, "Distance");
 }

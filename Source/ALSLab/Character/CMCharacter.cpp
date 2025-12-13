@@ -31,11 +31,8 @@ ACMCharacter::ACMCharacter() {
 
 void ACMCharacter::BeginPlay() {
     Super::BeginPlay();
-    SetGait(Gait);
-    if (IAnimInstanceInterface* AnimInstanceInterface = Cast<IAnimInstanceInterface>(GetMesh()->GetAnimInstance())) {
-        AnimInstanceInterface->SetGait(Gait);
-    }
     GetMesh()->LinkAnimClassLayers(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/ALSLab/Animations/ABP_Character_Layers.ABP_Character_Layers_C")));
+    SetGait(Gait);
 }
 
 void ACMCharacter::Tick(float DeltaTime) {
