@@ -38,6 +38,14 @@ class ALSLAB_API UCMAnimLayers : public UAnimInstance {
     UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
     void StartOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
 
+    UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
+    void PivotStateOnBecomeRelevant(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
+
+    UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
+    void PivotStateOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
+
+    UAnimSequenceBase* GetPivotAnimSequence();
+
     // ============================== Animation Sequence ==============================
    protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Idle", Transient)
@@ -114,6 +122,30 @@ class ALSLAB_API UCMAnimLayers : public UAnimInstance {
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Start|Jog", Transient)
     TObjectPtr<UAnimSequence> AS_JogStartRight;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkPivotForward;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkPivotBack;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkPivotLeft;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Walk", Transient)
+    TObjectPtr<UAnimSequence> AS_WalkPivotRight;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogPivotForward;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogPivotBack;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogPivotLeft;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|AnimSequence|Pivot|Jog", Transient)
+    TObjectPtr<UAnimSequence> AS_JogPivotRight;
 
     // ============================== Reference ==============================
    protected:

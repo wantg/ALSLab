@@ -44,7 +44,9 @@ void UCMAnimInstance::NativeUpdateAnimation(float DeltaSeconds) {
     RotationPreviousFrame = Rotation;
     Rotation              = GetOwningActor()->GetActorRotation();
 
-    Acceleration = Character->GetCharacterMovement()->GetCurrentAcceleration();
+    Acceleration          = Character->GetCharacterMovement()->GetCurrentAcceleration();
+    AccelerationAngle     = UKismetAnimationLibrary::CalculateDirection(Acceleration * FVector{1.0f, 1.0f, 0.0f}, Rotation);
+    AccelerationDirection = CalculateDirection(AccelerationDirection, AccelerationAngle);
 }
 
 ECMDirection UCMAnimInstance::CalculateDirection(ECMDirection CurrentDirection, float Angle) {
@@ -94,8 +96,11 @@ void UCMAnimInstance::IdleOnUpdate(const FAnimUpdateContext& Context, const FAni
 
 void UCMAnimInstance::Debug() {
     UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Gait: %s"), *UEnum::GetDisplayValueAsText(Gait).ToString()), true, true, FColor::White, 1.0f, "Gait");
-    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity: %.4f"), Velocity.Size2D()), true, true, FLinearColor::White, 1.0f, "Velocity");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity: %.4f"), Velocity.Size2D()), true, true, FLinearColor::Yellow, 1.0f, "Velocity");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Acceleration: %.4f"), Acceleration.Size2D()), true, true, FLinearColor::Yellow, 1.0f, "Acceleration");
     UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity Direction: %s"), *UEnum::GetDisplayValueAsText(VelocityDirection).ToString()), true, true, FColor::White, 1.0f, "VelocityDirection");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Acceleration Direction: %s"), *UEnum::GetDisplayValueAsText(AccelerationDirection).ToString()), true, true, FColor::White, 1.0f, "AccelerationDirection");
+    UKismetSystemLibrary::PrintString(GetWorld(), FString::Printf(TEXT("Velocity Dot Acceleration: %f"), FVector::DotProduct(Velocity.GetSafeNormal2D(0.0001f), Acceleration.GetSafeNormal2D(0.0001f))), true, true, FColor::Yellow, 1.0f, "Velocity_dot_Acceleration");
 
     FVector StartLocation = GetOwningActor()->GetActorLocation();
     StartLocation.Z       = 1.0f;
@@ -141,4 +146,8 @@ void UCMAnimInstance::Debug() {
         FColor::Yellow           // FLinearColor TextColor = FLinearColor::White,
                                  // float Duration=0.f
     );
+}
+
+void UCMAnimInstance::PivotStateOnBecomeRelevant(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
+    AccelerationOnStartPivot = Acceleration;
 }

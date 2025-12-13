@@ -28,6 +28,9 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
     UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
     void IdleOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
 
+    UFUNCTION(BlueprintCallable, Meta = (BlueprintThreadSafe))
+    void PivotStateOnBecomeRelevant(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference);
+
     // ============================== Animation Sequence ==============================
    private:
     UAnimSequence* UnarmedIdleAnimSequence;
@@ -82,6 +85,25 @@ class ALSLAB_API UCMAnimInstance : public UAnimInstance, public IAnimInstanceInt
     // Acceleration
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Acceleration", Transient)
     FVector Acceleration;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Acceleration", Transient)
+    FVector AccelerationOnStartPivot;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Acceleration", Transient)
+    float AccelerationAngle;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Acceleration", Transient)
+    ECMDirection AccelerationDirection;
+
+    // Pivot
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ALSLab|Reference|Acceleration", Transient)
+    bool PivotOnPlaying;
+
+    UFUNCTION()
+    void StartPivot() { PivotOnPlaying = true; }
+
+    UFUNCTION()
+    void EndPivot() { PivotOnPlaying = false; }
 
     friend UCMAnimLayers;
 

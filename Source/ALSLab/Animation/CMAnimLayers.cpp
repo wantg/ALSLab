@@ -5,6 +5,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "AnimCharacterMovementLibrary.h"
 #include "AnimDistanceMatchingLibrary.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "ALSLab/Animation/CMAnimInstance.h"
 
 UCMAnimLayers::UCMAnimLayers() {
@@ -37,6 +38,15 @@ UCMAnimLayers::UCMAnimLayers() {
     AS_JogStartBack     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Jog/MM_Unarmed_Jog_Bwd_Start"));
     AS_JogStartLeft     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Jog/MM_Unarmed_Jog_Left_Start"));
     AS_JogStartRight    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Start/Jog/MM_Unarmed_Jog_Right_Start"));
+
+    AS_WalkPivotForward = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Walk/MM_Unarmed_Walk_Fwd_Pivot"));
+    AS_WalkPivotBack    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Walk/MM_Unarmed_Walk_Bwd_Pivot"));
+    AS_WalkPivotLeft    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Walk/MM_Unarmed_Walk_Left_Pivot"));
+    AS_WalkPivotRight   = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Walk/MM_Unarmed_Walk_Right_Pivot"));
+    AS_JogPivotForward  = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Jog/MM_Unarmed_Jog_Fwd_Pivot"));
+    AS_JogPivotBack     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Jog/MM_Unarmed_Jog_Bwd_Pivot"));
+    AS_JogPivotLeft     = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Jog/MM_Unarmed_Jog_Left_Pivot"));
+    AS_JogPivotRight    = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/ALSLab/Animations/Unarmed/Pivot/Jog/MM_Unarmed_Jog_Right_Pivot"));
 }
 
 void UCMAnimLayers::NativeInitializeAnimation() {
@@ -210,4 +220,80 @@ void UCMAnimLayers::StartOnUpdate(const FAnimUpdateContext& Context, const FAnim
 
     float DistanceTraveled = (BaseAnimInstance->Location, BaseAnimInstance->LocationPreviousFrame).Size2D();
     UAnimDistanceMatchingLibrary::AdvanceTimeByDistanceMatching(Context, SequenceEvaluator, DistanceTraveled, "Distance");
+}
+
+UAnimSequenceBase* UCMAnimLayers::GetPivotAnimSequence() {
+    switch (BaseAnimInstance->Gait) {
+    case EGait::EG_Walk:
+        switch (BaseAnimInstance->AccelerationDirection) {
+        case ECMDirection::ED_Forward:
+            return AS_WalkPivotBack;
+            break;
+        case ECMDirection::ED_Back:
+            return AS_WalkPivotForward;
+            break;
+        case ECMDirection::ED_Left:
+            return AS_WalkPivotRight;
+            break;
+        case ECMDirection::ED_Right:
+            return AS_WalkPivotLeft;
+            break;
+        }
+        break;
+    case EGait::EG_Jog:
+        switch (BaseAnimInstance->AccelerationDirection) {
+        case ECMDirection::ED_Forward:
+            return AS_JogPivotBack;
+            break;
+        case ECMDirection::ED_Back:
+            return AS_JogPivotForward;
+            break;
+        case ECMDirection::ED_Left:
+            return AS_JogPivotRight;
+            break;
+        case ECMDirection::ED_Right:
+            return AS_JogPivotLeft;
+            break;
+        }
+        break;
+    default:
+        return nullptr;
+    }
+    return nullptr;
+}
+
+void UCMAnimLayers::PivotStateOnBecomeRelevant(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
+    UAnimSequenceBase* Sequence = GetPivotAnimSequence();
+    if (!IsValid(Sequence)) return;
+
+    BaseAnimInstance->StartPivot();
+    // 用动画通知更准确
+    UKismetSystemLibrary::RetriggerableDelay(this, Sequence->GetPlayLength() - 1.1f, FLatentActionInfo{1, 1, TEXT("EndPivot"), BaseAnimInstance});
+
+    EAnimNodeReferenceConversionResult ConversionResult;
+    FSequenceEvaluatorReference SequenceEvaluator = USequenceEvaluatorLibrary::ConvertToSequenceEvaluator(NodeReference, ConversionResult);
+    USequenceEvaluatorLibrary::SetSequenceWithInertialBlending(Context, SequenceEvaluator, Sequence, 0.2f);
+    USequenceEvaluatorLibrary::SetExplicitTime(SequenceEvaluator, 0.0f);
+}
+
+void UCMAnimLayers::PivotStateOnUpdate(const FAnimUpdateContext& Context, const FAnimNodeReference& NodeReference) {
+    UAnimSequenceBase* Sequence = GetPivotAnimSequence();
+    if (!IsValid(Sequence)) return;
+
+    EAnimNodeReferenceConversionResult ConversionResult;
+    FSequenceEvaluatorReference SequenceEvaluator = USequenceEvaluatorLibrary::ConvertToSequenceEvaluator(NodeReference, ConversionResult);
+
+    if (FVector::DotProduct(BaseAnimInstance->Velocity.GetSafeNormal2D(0.0001f), BaseAnimInstance->Acceleration.GetSafeNormal2D(0.0001f)) < 0.0f) {
+        // stop
+        if (USequenceEvaluatorLibrary::GetSequence(SequenceEvaluator) != Sequence) {
+            USequenceEvaluatorLibrary::SetSequenceWithInertialBlending(Context, SequenceEvaluator, Sequence, 0.2f);
+        }
+        UCharacterMovementComponent* CMC = Cast<ACharacter>(BaseAnimInstance->GetOwningActor())->GetCharacterMovement();
+        FVector PredictPivotLocation     = UAnimCharacterMovementLibrary::PredictGroundMovementPivotLocation(BaseAnimInstance->Acceleration, BaseAnimInstance->Velocity, CMC->GroundFriction);
+        UAnimDistanceMatchingLibrary::DistanceMatchToTarget(SequenceEvaluator, PredictPivotLocation.Size2D(), "Distance");
+    } else {
+        // start
+        float DistanceTraveled = (BaseAnimInstance->Location, BaseAnimInstance->LocationPreviousFrame).Size2D();
+        UAnimDistanceMatchingLibrary::AdvanceTimeByDistanceMatching(Context, SequenceEvaluator, DistanceTraveled, "Distance");
+    }
 }
